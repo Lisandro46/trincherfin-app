@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+tmp/
+node_modules/
+
+# Artefactos operativos sensibles: nunca versionar backups ni datos reales.
+backups/
+private-backups/
+*.dump
+*.dump.sha256
+backup_*.sql

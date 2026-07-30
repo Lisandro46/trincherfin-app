@@ -1,0 +1,6 @@
+# Los checksums del ledger son canónicos entre Windows y Linux.
+db/migrations/*.sql text eol=lf
+api/migrations.py text eol=lf
+api/tests/*.py text eol=lf
+docker-compose.yml text eol=lf
+api/Dockerfile text eol=lf

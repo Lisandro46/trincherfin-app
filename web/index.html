@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#000000">
+  <title>TrincherFin — Finanzas sin ruido</title>
+  <link rel="stylesheet" href="./styles.css">
+  <!-- Chart.js 4.4.1 servido localmente (hash verificado contra el SRI de cdnjs) -->
+  <script src="./vendor/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <main id="login" class="login-shell hide">
+    <section class="login-card" aria-labelledby="loginTitle">
+      <div class="login-brand">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M8 13h32M14 23h20M20 33h8"></path>
+          <circle cx="24" cy="23" r="20"></circle>
+        </svg>
+        <span class="brand-word">Trincher<span>Fin</span></span>
+      </div>
+      <p class="eyebrow">ACCESO PERSONAL / 01</p>
+      <h1 id="loginTitle">Volvé a tener<br><em>todo claro.</em></h1>
+      <p class="login-copy">Ingresá tu API key una vez. La cambiamos por una sesión segura y nunca queda guardada en el navegador.</p>
+      <label class="field">
+        <span>URL DE LA API</span>
+        <input id="cfgUrl" inputmode="url" autocomplete="url" placeholder="https://finanzas.example.com/api">
+      </label>
+      <label class="field">
+        <span>API KEY</span>
+        <input id="cfgKey" type="password" autocomplete="current-password" placeholder="Tu clave secreta">
+      </label>
+      <button id="btnLogin" class="primary-button login-button" type="button">Entrar al panel <span>→</span></button>
+      <p class="login-foot">SESIÓN HTTPONLY · CONEXIÓN CIFRADA</p>
+    </section>
+    <aside class="login-art" aria-hidden="true">
+      <div class="signal-orbit orbit-one"></div>
+      <div class="signal-orbit orbit-two"></div>
+      <div class="dot-field"></div>
+      <p>CONTROL<br>PERSONAL<br>2026</p>
+    </aside>
+  </main>
+
+  <div id="app" class="app-shell hide">
+    <aside class="rail">
+      <button class="brand brand-button" type="button" data-tab="dash" aria-label="Ir al resumen">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M8 13h32M14 23h20M20 33h8"></path>
+          <circle cx="24" cy="23" r="20"></circle>
+        </svg>
+        <span class="brand-word">Trincher<span>Fin</span></span>
+      </button>
+
+      <p class="rail-kicker">MI ECONOMÍA</p>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button id="tabDash" class="nav-item on is-active" type="button" data-tab="dash">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm10 7h6V4h-6v16ZM4 20h6v-3H4v3Z"></path></svg>
+          <span>Resumen</span><span class="nav-code">01</span>
+        </button>
+        <button id="tabAnalisis" class="nav-item" type="button" data-tab="analisis">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"></path></svg>
+          <span>Análisis</span><span class="nav-code">02</span>
+        </button>
+        <button id="tabTarjetas" class="nav-item" type="button" data-tab="tarjetas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M3 10h18M7 15h4"></path></svg>
+          <span>Tarjetas</span><span class="nav-code">03</span>
+        </button>
+        <button id="tabPulso" class="nav-item" type="button" data-tab="pulso">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.2-6 4.1 12 2.2-6H21"></path></svg>
+          <span>Pulso</span><span class="nav-code">04</span>
+        </button>
+        <button id="tabAhorro" class="nav-item" type="button" data-tab="ahorro">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5v9M9.4 10c0-.9 1.2-1.4 2.6-1.4s2.6.5 2.6 1.4-1.2 1.4-2.6 1.4-2.6.5-2.6 1.4 1.2 1.4 2.6 1.4 2.6-.5 2.6-1.4"></path></svg>
+          <span>Ahorro</span><span class="nav-code">05</span>
+        </button>
+        <button id="tabAdd" class="nav-item" type="button" data-tab="add">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+          <span>Cargar</span><span class="soon">RÁPIDO</span>
+        </button>
+      </nav>
+
+      <div class="rail-spacer"></div>
+      <div class="sync-card">
+        <span class="sync-dot"></span>
+        <div><strong>Todo sincronizado</strong><small>API · sesión segura</small></div>
+      </div>
+      <div class="profile-chip">
+        <span class="avatar">TF</span>
+        <span><strong>Mi cuenta</strong><small>Cuenta personal</small></span>
+        <a class="logout" id="btnLogout" href="#">Salir</a>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar reveal" style="--delay:0ms">
+        <div>
+          <p class="eyebrow" id="hoyLbl"></p>
+          <h1><span id="viewTitleMain">Tu plata,</span> <em id="viewTitleAccent">sin ruido.</em></h1>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button" id="themeToggle" type="button" aria-label="Activar tema claro" title="Cambiar tema">
+            <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 1 1 8.5 4 7 7 0 0 0 20 15.5Z"></path></svg>
+            <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+          </button>
+          <button class="primary-button quick-add" type="button" data-tab="add"><span>+</span> Nuevo movimiento</button>
+        </div>
+      </header>
+
+      <section id="dash" class="view-section">
+        <div class="period-bar reveal" style="--delay:50ms">
+          <div class="seg currency-switch" id="segMon" aria-label="Moneda">
+            <button class="on" type="button" data-moneda="ARS">ARS</button>
+            <button type="button" data-moneda="USD">USD</button>
+          </div>
+          <span class="date-range">MES ACTUAL · DATOS EN VIVO</span>
+        </div>
+
+        <section class="balance-hero reveal" style="--delay:100ms" aria-labelledby="balanceTitle">
+          <div class="balance-copy">
+            <div class="balance-heading"><span id="balanceTitle">RESULTADO DEL PERÍODO</span><span class="currency-pill" id="heroCurrency">ARS</span></div>
+            <p class="hero-value"><span class="currency-symbol">$</span> <span id="kBal">—</span></p>
+            <p class="hero-comparison">Vista consolidada del mes actual</p>
+            <div class="hero-split">
+              <div><small>INGRESOS</small><strong class="pos"><span class="currency-symbol">$</span> <span id="kIng">—</span></strong></div>
+              <div><small>GASTOS</small><strong class="neg"><span class="currency-symbol">$</span> <span id="kGas">—</span></strong></div>
+            </div>
+            <div id="heroUnified" class="hero-unified hide">
+              <div class="hero-unified-head">
+                <small>BALANCE UNIFICADO EN ARS</small>
+                <div class="seg unified-switch" aria-label="Dólar para valorizar">
+                  <button type="button" data-dolar="mep">MEP</button>
+                  <button type="button" data-dolar="blue">BLUE</button>
+                  <button type="button" data-dolar="oficial">OFICIAL</button>
+                </div>
+              </div>
+              <strong id="kUnified">—</strong>
+              <small id="kUnifiedMeta"></small>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <svg viewBox="0 0 540 260" preserveAspectRatio="none">
+              <defs><pattern id="grid" width="45" height="43" patternUnits="userSpaceOnUse"><path d="M45 0H0V43" class="grid-line"></path></pattern></defs>
+              <rect width="540" height="260" fill="url(#grid)"></rect>
+              <path class="area" d="M0 214 C55 196 74 202 115 176 S178 172 215 136 S289 161 328 114 S399 127 440 77 S501 79 540 39 V260 H0Z"></path>
+              <path class="line" d="M0 214 C55 196 74 202 115 176 S178 172 215 136 S289 161 328 114 S399 127 440 77 S501 79 540 39"></path>
+              <circle class="line-dot" cx="540" cy="39" r="5"></circle>
+            </svg>
+            <span class="art-note">PULSO FINANCIERO</span>
+          </div>
+        </section>
+
+        <section class="metric-grid" aria-label="Lecturas rápidas">
+          <article class="metric-card reveal" style="--delay:150ms">
+            <div class="metric-top"><span class="metric-index">01</span><span class="metric-label">Promedio diario</span></div>
+            <strong id="kAvg">—</strong><small>Gasto del mes por día transcurrido</small>
+            <svg class="mini-line" viewBox="0 0 180 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 23 24 18 47 21 73 9 98 14 122 5 146 12 180 3"></path></svg>
+          </article>
+          <article class="metric-card reveal" style="--delay:200ms">
+            <div class="metric-top"><span class="metric-index">02</span><span class="metric-label">Mayor categoría</span></div>
+            <strong id="kTopCat">—</strong><small id="kTopCatMeta">Esperando datos</small>
+            <div class="metric-progress"><i id="kTopCatBar"></i></div>
+          </article>
+          <article class="metric-card insight-card reveal" style="--delay:250ms">
+            <div class="metric-top"><span class="metric-index">03</span><span class="metric-label">Señal del mes</span></div>
+            <p id="kSignal">Leyendo tus movimientos…</p>
+            <button type="button" data-tab="analisis">Explorar el detalle <span>↗</span></button>
+          </article>
+        </section>
+
+        <section class="dashboard-grid">
+          <article class="panel category-panel reveal" style="--delay:300ms">
+            <header class="panel-header"><div><p class="panel-index">04 / DISTRIBUCIÓN</p><h2>En qué se fue</h2></div><span class="live-tag">EN VIVO</span></header>
+            <div class="chart-frame chart-donut"><canvas id="chartCat" height="210"></canvas></div>
+          </article>
+          <article class="panel account-panel reveal" style="--delay:350ms">
+            <header class="panel-header"><div><p class="panel-index">05 / CUENTAS</p><h2>Posición por cuenta</h2></div></header>
+            <div class="chart-frame"><canvas id="chartCuenta" height="190"></canvas></div>
+          </article>
+          <article class="panel card-chart-panel reveal" style="--delay:400ms">
+            <header class="panel-header"><div><p class="panel-index">06 / TARJETA</p><h2>Últimos resúmenes</h2></div></header>
+            <div class="chart-frame"><canvas id="chartTarjeta" height="190"></canvas></div>
+          </article>
+          <article class="panel card-detail-panel reveal" style="--delay:450ms">
+            <header class="panel-header"><div><p class="panel-index">07 / COMERCIOS</p><h2 id="lblTjDona">Desglose del último resumen</h2></div></header>
+            <div class="chart-frame chart-donut"><canvas id="chartTjDona" height="210"></canvas></div>
+          </article>
+        </section>
+
+        <section class="panel movements-panel reveal" style="--delay:500ms">
+          <header class="panel-header"><div><p class="panel-index">08 / ACTIVIDAD</p><h2>Últimos movimientos</h2></div><button class="text-button" type="button" data-tab="analisis">Analizar todo ↗</button></header>
+          <div id="movs" class="movement-list"><div class="muted">Cargando…</div></div>
+        </section>
+
+        <section class="panel debts-panel reveal" style="--delay:550ms">
+          <header class="panel-header"><div><p class="panel-index">09 / COMPROMISOS</p><h2>Deudas activas</h2></div></header>
+          <div id="deudas" class="movement-list"><div class="muted">Cargando…</div></div>
+        </section>
+
+        <section class="panel budgets-panel reveal" style="--delay:600ms">
+          <header class="panel-header"><div><p class="panel-index">10 / PRESUPUESTOS</p><h2>Límites del mes</h2></div><button class="text-button" type="button" data-tab="add">Editar límites ↗</button></header>
+          <div id="budgetBars" class="budget-list"><div class="muted">Cargando…</div></div>
+        </section>
+      </section>
+
+      <section id="analisis" class="view-section hide">
+        <div class="section-intro"><p class="panel-index">02 / ANÁLISIS</p><h2>Encontrá el patrón.</h2><p>Agrupá, compará y abrí cada movimiento sin perder contexto.</p></div>
+        <div class="analysis-layout">
+          <aside class="panel filter-panel">
+            <p class="panel-index">CONFIGURACIÓN</p>
+            <label>Agrupar por</label>
+            <div class="seg wrap analysis-switch">
+              <button class="grp on" type="button" data-g="beneficiario">Beneficiario</button>
+              <button class="grp" type="button" data-g="categoria">Categoría</button>
+              <button class="grp" type="button" data-g="cuenta">Cuenta</button>
+              <button class="grp" type="button" data-g="mes">Mes</button>
+              <button class="grp" type="button" data-g="tarjeta">Tarjeta</button>
+            </div>
+            <div class="form-grid compact-grid">
+              <label class="field"><span>MONEDA</span><select id="aMon"><option>ARS</option><option>USD</option></select></label>
+              <label class="field"><span>TIPO</span><select id="aTipo"><option value="gasto">Gastos</option><option value="ingreso">Ingresos</option><option value="">Todo</option></select></label>
+            </div>
+            <button id="btnCsv" class="secondary-button csv-button" type="button">Descargar CSV ↓</button>
+          </aside>
+          <article class="panel analysis-results">
+            <div id="aTotal" class="atotal">—</div>
+            <div id="aGrupos"><div class="muted">Abrí Análisis para cargar los movimientos</div></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="tarjetas" class="view-section hide">
+        <div class="section-intro"><p class="panel-index">03 / TARJETAS</p><h2>Cada resumen, bajo control.</h2><p>Totales, impuestos, cuotas y notas en una misma lectura.</p></div>
+        <div id="tjGrupos" class="cards-list"><div class="muted">Cargando…</div></div>
+      </section>
+
+      <section id="pulso" class="view-section hide">
+        <div class="section-intro pulse-intro">
+          <div>
+            <p class="panel-index">04 / PULSO FINANCIERO</p>
+            <h2>El contexto, sin abrir diez pestañas.</h2>
+            <p>Dólar, mercados, señales del BCRA, noticias y tu situación crediticia en una lectura.</p>
+          </div>
+          <button id="btnPulseRefresh" class="secondary-button pulse-refresh" type="button">Actualizar pulso ↗</button>
+        </div>
+
+        <section class="pulse-dollar-section" aria-labelledby="pulseDollarTitle">
+          <header class="pulse-section-head">
+            <div><p class="panel-index">01 / DÓLAR HOY</p><div class="pulse-title-row"><h3 id="pulseDollarTitle">Las referencias que importan.</h3><button class="info-trigger" type="button" data-info-key="dollar.overview" aria-label="Qué significan las cotizaciones del dólar" aria-expanded="false">i</button></div></div>
+            <span id="pulseDollarMeta" class="source-chip">Consultando…</span>
+          </header>
+          <div id="pulseDollars" class="dollar-grid"><div class="muted">Buscando cotizaciones…</div></div>
+
+          <section class="dollar-history-shell" aria-labelledby="dollarHistoryTitle">
+            <button id="btnToggleDollarHistory" class="bond-explorer-toggle" type="button" aria-expanded="false" aria-controls="dollarHistory">
+              <span><small>EVOLUCIÓN</small><strong id="dollarHistoryTitle">Ver la evolución del dólar</strong></span>
+              <span class="bond-explorer-toggle-meta"><small>Oficial · Blue · MEP · CCL</small><i aria-hidden="true">↓</i></span>
+            </button>
+
+            <div id="dollarHistory" class="dollar-history hide">
+              <header class="dollar-history-head">
+                <div class="seg wrap dollar-range-switch" aria-label="Rango del histórico">
+                  <button type="button" data-dollar-range="1s">1S</button>
+                  <button type="button" data-dollar-range="1m">1M</button>
+                  <button type="button" data-dollar-range="3m">3M</button>
+                  <button class="on" type="button" data-dollar-range="6m">6M</button>
+                  <button type="button" data-dollar-range="1a">1A</button>
+                  <button type="button" data-dollar-range="2a">2A</button>
+                  <button type="button" data-dollar-range="max">MÁX</button>
+                </div>
+                <div class="dollar-history-meta">
+                  <button id="btnDollarZoomReset" class="text-button hide" type="button">Ver todo ✕</button>
+                  <p id="dollarHistoryStatus" class="dollar-history-status" role="status" aria-live="polite">Se carga al abrir.</p>
+                </div>
+              </header>
+              <p class="dollar-history-hint">Arrastrá sobre el gráfico para hacer zoom a un período · tocá una referencia en la leyenda para ocultarla.</p>
+              <div class="dollar-history-chart">
+                <canvas id="chartDollarHistory" height="260"></canvas>
+                <div id="dollarZoomBox" class="zoom-box hide" aria-hidden="true"></div>
+              </div>
+            </div>
+          </section>
+
+          <div class="converter-card">
+            <div class="converter-head">
+              <div>
+                <p class="panel-index">CONVERSOR</p>
+                <h3>Pasá de pesos a dólares y al revés</h3>
+              </div>
+              <button id="btnConvSwap" class="secondary-button converter-swap" type="button" aria-label="Invertir la dirección de la conversión">⇄ Invertir</button>
+            </div>
+            <div class="converter-grid">
+              <label class="field"><span id="convFromLabel">TENGO (ARS)</span><input id="convAmount" type="number" inputmode="decimal" placeholder="0"></label>
+              <label class="field"><span>COTIZACIÓN</span><select id="convQuote"></select></label>
+              <div class="converter-result">
+                <small id="convToLabel">EQUIVALE A (USD)</small>
+                <strong id="convResult">—</strong>
+                <small id="convDetail"></small>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <article class="panel pulse-market-panel">
+          <header class="panel-header">
+            <div><p class="panel-index">02 / MERCADOS</p><div class="pulse-title-row"><h2>La rueda, de un vistazo</h2><button class="info-trigger" type="button" data-info-key="market.overview" aria-label="Qué muestran los datos de mercado" aria-expanded="false">i</button></div></div>
+            <span id="pulseMarketsMeta" class="source-chip">Consultando…</span>
+          </header>
+          <div id="pulseMarkets" class="market-grid"><div class="muted">Leyendo Merval, acciones y bonos…</div></div>
+          <p class="market-note">Referencias informativas con demora. No constituyen una recomendación de inversión.</p>
+
+          <section class="bond-explorer-shell" aria-labelledby="bondExplorerTitle">
+            <button id="btnToggleBonds" class="bond-explorer-toggle" type="button" aria-expanded="false" aria-controls="bondExplorer">
+              <span><small>PANORAMA COMPLETO</small><strong id="bondExplorerTitle">Explorar todos los bonos</strong></span>
+              <span class="bond-explorer-toggle-meta"><small id="bondExplorerSummary">Se carga recién al abrir</small><i aria-hidden="true">↓</i></span>
+            </button>
+
+            <div id="bondExplorer" class="bond-explorer hide">
+              <header class="bond-explorer-head">
+                <div>
+                  <div class="pulse-title-row">
+                    <h3>Mapa de cotizaciones</h3>
+                    <button class="info-trigger" type="button" data-info-key="bond.explorer" aria-label="Cómo leer el explorador de bonos" aria-expanded="false">i</button>
+                  </div>
+                  <p>Buscá una especie, tocá una fila para ver su evolución y fijá hasta cuatro con ★ para verlas arriba.</p>
+                </div>
+                <button id="btnRefreshBonds" class="secondary-button bond-refresh" type="button">Actualizar bonos ↗</button>
+              </header>
+
+              <div class="bond-controls">
+                <label class="bond-search"><span>BUSCAR ESPECIE</span><input id="bondSearch" type="search" autocomplete="off" placeholder="AL30, GD30, TX26…"></label>
+                <label><span>MONEDA</span><select id="bondCurrency"><option value="">Todas</option><option value="ARS">ARS</option><option value="USD">USD</option><option value="OTRA">Otras</option></select></label>
+                <label><span>LIQUIDACIÓN</span><select id="bondSettlement"><option value="">Todos los plazos</option><option value="CI">Contado inmediato</option><option value="24 h">24 horas</option><option value="48 h">48 horas</option></select></label>
+                <label class="bond-price-toggle"><input id="bondWithPrice" type="checkbox" checked><span>Solo con precio</span></label>
+              </div>
+
+              <div id="bondDetail" class="bond-detail hide">
+                <header class="bond-detail-head">
+                  <div class="bond-detail-title">
+                    <small>EVOLUCIÓN DIARIA</small>
+                    <strong id="bondDetailTitle">—</strong>
+                  </div>
+                  <div class="bond-detail-actions">
+                    <div class="seg bond-range-switch" aria-label="Rango del gráfico">
+                      <button type="button" data-bond-range="1m">1M</button>
+                      <button class="on" type="button" data-bond-range="3m">3M</button>
+                      <button type="button" data-bond-range="6m">6M</button>
+                      <button type="button" data-bond-range="1a">1A</button>
+                    </div>
+                    <button id="btnBondZoomReset" class="text-button hide" type="button">Ver todo ✕</button>
+                    <button id="btnCloseBondDetail" class="text-button" type="button" aria-label="Cerrar el gráfico del bono">Cerrar ✕</button>
+                  </div>
+                </header>
+                <p id="bondDetailStatus" class="bond-detail-status" role="status" aria-live="polite">Elegí un bono para ver su evolución. Arrastrá sobre el gráfico para hacer zoom.</p>
+                <div class="bond-detail-chart">
+                  <canvas id="chartBondHistory" height="190"></canvas>
+                  <div id="bondZoomBox" class="zoom-box hide" aria-hidden="true"></div>
+                </div>
+              </div>
+
+              <div class="bond-table-status">
+                <p id="bondTableMeta" role="status" aria-live="polite">Abrí el explorador para consultar BYMA.</p>
+                <span>DATOS DEMORADOS</span>
+              </div>
+              <div id="bondTableScroll" class="bond-table-scroll" tabindex="0" aria-label="Tabla desplazable de bonos">
+                <table class="bond-table">
+                  <thead>
+                    <tr>
+                      <th class="bond-pin-column" scope="col">Fijar</th>
+                      <th scope="col" data-sort-column="symbol" aria-sort="ascending"><button type="button" data-bond-sort="symbol">Especie <span aria-hidden="true">↑</span></button></th>
+                      <th scope="col">Moneda</th>
+                      <th scope="col">Liquidación</th>
+                      <th scope="col" data-sort-column="last" aria-sort="none"><button type="button" data-bond-sort="last">Último <span aria-hidden="true">↕</span></button></th>
+                      <th scope="col" data-sort-column="change_percent" aria-sort="none"><button type="button" data-bond-sort="change_percent">Variación <span aria-hidden="true">↕</span></button></th>
+                      <th scope="col">Compra</th>
+                      <th scope="col">Venta</th>
+                      <th scope="col" data-sort-column="volume" aria-sort="none"><button type="button" data-bond-sort="volume">Volumen <span aria-hidden="true">↕</span></button></th>
+                    </tr>
+                  </thead>
+                  <tbody id="bondRows"><tr><td colspan="9">Los datos se cargarán cuando abras esta sección.</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </article>
+
+        <div class="pulse-layout">
+          <article class="panel pulse-indicators-panel">
+            <header class="panel-header">
+              <div><p class="panel-index">03 / SEÑALES BCRA</p><div class="pulse-title-row"><h2>Radiografía macro</h2><button class="info-trigger" type="button" data-info-key="indicator.overview" aria-label="Qué son las señales del BCRA" aria-expanded="false">i</button></div></div>
+              <span id="pulseIndicatorsMeta" class="source-chip">Consultando…</span>
+            </header>
+            <div id="pulseIndicators" class="indicator-list"><div class="muted">Leyendo variables monetarias…</div></div>
+          </article>
+
+          <article class="panel bcra-profile-panel">
+            <header class="panel-header">
+              <div><p class="panel-index">04 / MI SITUACIÓN</p><div class="pulse-title-row"><h2>Central de Deudores</h2><button class="info-trigger" type="button" data-info-key="bcra.overview" aria-label="Qué informa la Central de Deudores" aria-expanded="false">i</button></div></div>
+              <span class="privacy-chip"><i></i> CIFRADO</span>
+            </header>
+
+            <div id="bcraSetup" class="bcra-setup">
+              <p class="bcra-lead">Vinculá tu CUIT, CUIL o CDI para ver la información que las entidades reportan al BCRA.</p>
+              <label class="field"><span>CUIT / CUIL / CDI</span><input id="bcraId" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="20-12345678-6"></label>
+              <label class="consent-row"><input id="bcraConsent" type="checkbox"><span>Confirmo que consulto mi propia situación o tengo autorización.</span></label>
+              <button id="btnSaveBcra" class="primary-button bcra-save" type="button">Vincular y consultar <span>→</span></button>
+              <p class="privacy-note">El identificador se cifra en el servidor, nunca se guarda en el navegador y no aparece en las URLs ni en los logs.</p>
+            </div>
+
+            <div id="bcraResult" class="bcra-result hide">
+              <div class="bcra-identity-row">
+                <div><small id="bcraMaskedId">—</small><strong id="bcraDenomination">Perfil BCRA</strong></div>
+                <span id="bcraSituationBadge" class="situation-badge">Leyendo…</span>
+              </div>
+              <div class="bcra-kpis">
+                <div><span>Deuda informada <button class="info-trigger info-trigger-small" type="button" data-info-key="bcra.debt" aria-label="Qué significa deuda informada" aria-expanded="false">i</button></span><strong id="bcraTotal">—</strong></div>
+                <div><span>Entidades <button class="info-trigger info-trigger-small" type="button" data-info-key="bcra.entities" aria-label="Qué significa entidades" aria-expanded="false">i</button></span><strong id="bcraEntityCount">—</strong></div>
+                <div><span>Último período <button class="info-trigger info-trigger-small" type="button" data-info-key="bcra.period" aria-label="Qué significa último período" aria-expanded="false">i</button></span><strong id="bcraPeriod">—</strong></div>
+              </div>
+              <div id="bcraWarnings" class="bcra-warnings hide"></div>
+              <div id="bcraEntities" class="bcra-entities"></div>
+              <div class="bcra-history-wrap">
+                <div class="bcra-subhead"><span>EVOLUCIÓN / 24 MESES</span><small id="bcraFetchedAt"></small></div>
+                <div class="bcra-chart"><canvas id="chartBcraHistory" height="145"></canvas></div>
+              </div>
+              <div id="bcraChecks" class="bcra-checks"></div>
+              <div class="bcra-actions">
+                <button id="btnRefreshBcra" class="secondary-button" type="button">Actualizar BCRA</button>
+                <button id="btnDeleteBcra" class="text-button" type="button">Eliminar perfil</button>
+              </div>
+              <p class="bcra-disclaimer">Situación 1 es normal y puede incluir consumos o préstamos al día. Fuente BCRA; los datos son informados por cada entidad y se actualizan mensualmente. <a href="https://www.bcra.gob.ar/corregir-datos-desactualizados-en-la-central-de-deudores/" target="_blank" rel="noopener noreferrer">Corregir un dato ↗</a></p>
+            </div>
+          </article>
+        </div>
+
+        <article class="panel pulse-news-panel">
+          <header class="panel-header">
+            <div><p class="panel-index">05 / NOTICIAS</p><div class="pulse-title-row"><h2>Lo que mueve el día</h2><button class="info-trigger" type="button" data-info-key="news.overview" aria-label="Cómo se seleccionan las noticias" aria-expanded="false">i</button></div></div>
+            <span id="pulseNewsMeta" class="source-chip">Consultando…</span>
+          </header>
+          <div id="pulseNews" class="news-grid"><div class="muted">Buscando titulares financieros…</div></div>
+          <p class="news-note">Mostramos titulares y fuente; la nota completa siempre abre en el medio que la publicó.</p>
+        </article>
+      </section>
+
+      <section id="ahorro" class="view-section hide">
+        <div class="section-intro"><p class="panel-index">05 / AHORRO</p><h2>Tus tenencias, valorizadas.</h2><p>Aportes, valor actual según el Pulso y rendimiento, en una sola lectura.</p></div>
+
+        <section class="panel savings-summary">
+          <header class="panel-header">
+            <div><p class="panel-index">01 / TOTALES</p><h2>Cómo viene el ahorro</h2></div>
+            <button id="btnAhorroRefresh" class="secondary-button" type="button">Actualizar ↗</button>
+          </header>
+          <div class="savings-kpis">
+            <div><small>APORTADO (ARS)</small><strong id="ahTotalAporte">—</strong></div>
+            <div><small>VALOR HOY (ARS)</small><strong id="ahTotalValor">—</strong></div>
+            <div><small>RENDIMIENTO</small><strong id="ahTotalRend">—</strong><small id="ahTotalRendPct"></small></div>
+          </div>
+          <p id="ahMeta" class="savings-meta"></p>
+          <div class="savings-layout">
+            <div class="chart-frame chart-donut"><canvas id="chartAhorro" height="200"></canvas></div>
+            <div id="ahorroList" class="savings-list"><div class="muted">Cargando…</div></div>
+          </div>
+        </section>
+
+        <article class="panel savings-form">
+          <p class="panel-index">02 / NUEVA POSICIÓN</p><h2>Registrar un aporte</h2>
+          <div class="form-grid">
+            <label class="field"><span>TIPO</span><select id="ahTipo">
+              <option value="usd">Dólares</option>
+              <option value="plazo_fijo">Plazo fijo</option>
+              <option value="bono">Bono</option>
+              <option value="fondo">Fondo</option>
+              <option value="otro">Otro</option>
+            </select></label>
+            <label class="field field-wide"><span>DESCRIPCIÓN</span><input id="ahDesc" placeholder="Ahorro julio, PF Banco, AL30…"></label>
+            <label class="field"><span>APORTE</span><input id="ahMonto" type="number" inputmode="decimal" placeholder="0.00"></label>
+            <label class="field"><span>MONEDA DEL APORTE</span><select id="ahMoneda"><option>ARS</option><option>USD</option></select></label>
+            <label class="field" id="ahCantidadField"><span id="ahCantidadLabel">CANTIDAD (USD)</span><input id="ahCantidad" type="number" inputmode="decimal" placeholder="0"></label>
+            <label class="field hide" id="ahSimboloField"><span>SÍMBOLO DEL BONO</span><input id="ahSimbolo" autocomplete="off" placeholder="AL30, GD30…"></label>
+            <label class="field hide" id="ahTasaField"><span id="ahTasaLabel">TASA ANUAL % (OPCIONAL)</span><div class="tasa-row"><input id="ahTasa" type="number" inputmode="decimal" placeholder="27.50"><select id="ahTasaTipo" aria-label="Tipo de tasa"><option value="TNA">TNA</option><option value="TEA">TEA</option></select></div></label>
+            <label class="field hide" id="ahValorField"><span>VALOR ACTUAL (MANUAL)</span><input id="ahValor" type="number" inputmode="decimal" placeholder="0.00"></label>
+            <label class="field"><span>FECHA DEL APORTE</span><input id="ahFecha" type="date"></label>
+            <label class="field hide" id="ahVencField"><span>VENCIMIENTO</span><input id="ahVenc" type="date"></label>
+          </div>
+          <button id="btnAhorroCrear" class="primary-button save-button" type="button">Registrar aporte <span>→</span></button>
+          <div id="ahMsg" class="muted"></div>
+        </article>
+      </section>
+
+      <section id="add" class="view-section hide">
+        <div class="section-intro"><p class="panel-index">05 / CARGA</p><h2>Un movimiento. Cero fricción.</h2><p>Carga manual o importación por lote, con los mismos controles de siempre.</p></div>
+        <div class="load-layout">
+          <article class="panel load-card">
+            <div class="seg type-switch">
+              <button id="tGas" class="on" type="button" data-tipo="gasto">Gasto</button>
+              <button id="tIng" type="button" data-tipo="ingreso">Ingreso</button>
+            </div>
+            <label class="field amount-field"><span>MONTO</span><div><small>$</small><input id="fMonto" type="number" inputmode="decimal" placeholder="0"></div></label>
+            <div class="form-grid">
+              <label class="field"><span>MONEDA</span><select id="fMoneda"><option>ARS</option><option>USD</option></select></label>
+              <label class="field"><span>CUENTA</span><select id="fCuenta"><option value="efectivo">Efectivo</option><option value="uala">Ualá</option><option value="banco">Banco</option><option value="tarjeta_credito">Tarjeta crédito</option><option value="tarjeta_debito">Tarjeta débito</option><option value="mercadopago">MercadoPago</option><option value="fondo">Fondo / ahorro</option></select></label>
+              <label class="field"><span>CATEGORÍA</span><select id="fCat"><option value="supermercado">Supermercado</option><option value="comida">Comida</option><option value="transporte">Transporte / nafta</option><option value="servicios">Servicios</option><option value="alquiler">Alquiler</option><option value="suscripciones">Suscripciones</option><option value="salud">Salud</option><option value="educacion">Educación / colegio</option><option value="familia">Familia</option><option value="ocio">Ocio</option><option value="ingreso">Ingreso</option><option value="otros">Otros</option></select></label>
+              <label class="field"><span>FECHA</span><input id="fFecha" type="date"></label>
+              <label class="field field-wide"><span>BENEFICIARIO / A QUIÉN LE PAGASTE</span><input id="fBenef" list="benefList" autocomplete="off" placeholder="Kiosco, Juan Pérez, Clínica…"></label>
+              <datalist id="benefList"></datalist>
+              <label class="field field-wide"><span>DESCRIPCIÓN</span><input id="fDesc" placeholder="Compra semanal"></label>
+            </div>
+            <button id="btnEnviar" class="primary-button save-button" type="button">Cargar movimiento <span>→</span></button>
+          </article>
+          <article class="panel import-card">
+            <p class="panel-index">IMPORTACIÓN / JSON</p><h2>Cargar un lote</h2><p>Para los lotes preparados previamente y validados por la API.</p>
+            <label class="field"><span>DATOS</span><textarea id="impText" rows="9" placeholder='[{"tipo":"gasto","monto":1000,"moneda":"ARS","cuenta":"efectivo","categoria":"otros"}]'></textarea></label>
+            <button id="btnImportar" class="secondary-button" type="button">Importar lote</button>
+            <div id="impMsg" class="muted"></div>
+          </article>
+          <article class="panel budget-card">
+            <p class="panel-index">PRESUPUESTOS / MES</p><h2>Tus límites por categoría</h2>
+            <p>Definí un tope mensual. El Tablero muestra el avance y el bot te avisa al 80% y al 100%.</p>
+            <div id="budgetEditor" class="budget-editor"><div class="muted">Cargando…</div></div>
+            <div class="budget-actions">
+              <button id="btnBudgetAdd" class="secondary-button" type="button">+ Agregar categoría</button>
+              <button id="btnBudgetSave" class="primary-button" type="button">Guardar presupuestos</button>
+            </div>
+            <div id="budgetMsg" class="muted"></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <nav class="mobile-nav" aria-label="Navegación móvil">
+      <button class="on is-active" type="button" data-tab="dash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm10 7h6V4h-6v16ZM4 20h6v-3H4v3Z"></path></svg><span>Resumen</span></button>
+      <button type="button" data-tab="analisis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"></path></svg><span>Análisis</span></button>
+      <button class="mobile-add" type="button" data-tab="add" aria-label="Nuevo movimiento">+</button>
+      <button type="button" data-tab="tarjetas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M3 10h18"></path></svg><span>Tarjetas</span></button>
+      <button type="button" data-tab="pulso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.2-6 4.1 12 2.2-6H21"></path></svg><span>Pulso</span></button>
+      <button type="button" data-tab="ahorro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5v9M9.4 10c0-.9 1.2-1.4 2.6-1.4s2.6.5 2.6 1.4-1.2 1.4-2.6 1.4-2.6.5-2.6 1.4 1.2 1.4 2.6 1.4 2.6-.5 2.6-1.4"></path></svg><span>Ahorro</span></button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="infoPopover" class="info-popover hide" role="tooltip" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

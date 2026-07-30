@@ -1,0 +1,6 @@
+-r api/requirements.txt
+-r bot/requirements.txt
+-r services/mailbot/requirements.txt
+
+pytest==9.0.3
+pip-audit==2.10.1

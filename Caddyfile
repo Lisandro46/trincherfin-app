@@ -1,0 +1,49 @@
+# ─── Logging global del Caddy DEL HOST ─────────────────────────────────────
+# Caddy incluye los headers completos en algunos errores de reverse_proxy.
+# Este filtro evita que credenciales de cualquiera de los sitios lleguen al journal.
+{
+    log default {
+        format filter {
+            fields {
+                request>headers>X-Api-Key delete
+                request>headers>Authorization delete
+                request>headers>Proxy-Authorization delete
+                request>headers>Cookie delete
+                response>headers>Set-Cookie delete
+            }
+            wrap json
+        }
+    }
+}
+
+# ─── TrincherFin — Bloque para el Caddy DEL HOST ───────────────────────────
+# Si tu server YA tiene un Caddy corriendo en el host (sirviendo otros sitios),
+# NO levantes otro. Copiá este bloque dentro del Caddyfile
+# del host (normalmente /etc/caddy/Caddyfile) y recargá con: systemctl reload caddy
+#
+# Caddy saca y renueva el certificado HTTPS de finanzas.example.com automáticamente.
+
+finanzas.example.com {
+    encode zstd gzip
+
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        Referrer-Policy no-referrer
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        # CSP: todo local (Chart.js vive en web/vendor). style permite atributos
+        # inline porque el panel usa style="--delay:..." para las animaciones.
+        Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    }
+
+    # /api/*  → API FastAPI (contenedor trincherfin-api, publicado en localhost)
+    #   ej: https://finanzas.example.com/api/tx  →  127.0.0.1:8010/tx
+    handle_path /api/* {
+        reverse_proxy 127.0.0.1:8010
+    }
+
+    # Todo lo demás → panel web (contenedor trincherfin-web, publicado en localhost)
+    handle {
+        reverse_proxy 127.0.0.1:8011
+    }
+}

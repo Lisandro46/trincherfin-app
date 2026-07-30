@@ -1,0 +1,10 @@
+# La API se construye desde la raíz para empaquetar la cadena de migraciones.
+# La allowlist evita enviar secretos, datos históricos, .git y documentación al build.
+**
+!api/
+!api/Dockerfile
+!api/*.py
+!api/requirements.txt
+!db/
+!db/migrations/
+!db/migrations/*.sql
